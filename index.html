@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RahatPay</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #E3EED4;
+    --card:     #F7FAF1;
+    --card2:    #C9DDBF;
+    --mid:      #6B9071;
+    --light:    #496550;
+    --lightest: #163325;
+    --accent:   #375534;
+    --gold:     #c9a84c;
+    --danger:   #e07070;
+    --success:  #5fbe8a;
+    --radius:   18px;
+    --radius-sm:12px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: linear-gradient(180deg, #dbe8cd 0%, #a9be9c 100%);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--lightest);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: hidden;
+  }
+
+  /* Phone shell */
+  .phone {
+    width: 390px;
+    height: min(860px, calc(100vh - 40px));
+    background: var(--bg);
+    border-radius: 40px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 36px 80px rgba(15,42,29,0.22), 0 0 0 1px rgba(55,85,52,0.08);
+    margin: 20px auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Ambient glow */
+  .phone::before {
+    content:'';
+    position:absolute;
+    top:-80px; left:50%;
+    transform: translateX(-50%);
+    width:300px; height:200px;
+    background: radial-gradient(ellipse, rgba(55,85,52,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index:0;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 12px;
+    position: relative;
+    z-index: 10;
+    flex-shrink: 0;
+  }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid rgba(55,85,52,0.12);
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .avatar svg { width:22px; height:22px; fill:var(--bg); }
+  .brand-name {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--lightest);
+    letter-spacing: -0.3px;
+  }
+  .shield-btn {
+    width:36px; height:36px;
+    background: rgba(55,85,52,0.08);
+    border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition: background .2s;
+  }
+  .shield-btn:hover { background: rgba(55,85,52,0.16); }
+  .shield-btn svg { width:18px; height:18px; fill:var(--accent); }
+
+  /* ── SCROLL AREA ── */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 16px 16px;
+    scroll-behavior: smooth;
+  }
+  .scroll-area::-webkit-scrollbar { display:none; }
+
+  /* ── PAGES ── */
+  .page {
+    display: none;
+    animation: fadeSlideIn .38s cubic-bezier(.4,0,.2,1) both;
+  }
+  .page.active { display: block; }
+
+  @keyframes fadeSlideIn {
+    from { opacity:0; transform: translateY(18px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  @keyframes fadeSlideOut {
+    from { opacity:1; transform: translateY(0); }
+    to   { opacity:0; transform: translateY(-12px); }
+  }
+
+  /* ── ALERT BANNER ── */
+  .alert-banner {
+    background: rgba(55,85,52,0.08);
+    border: 1px solid rgba(55,85,52,0.16);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .6px;
+    color: var(--accent);
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+  }
+  .alert-dot {
+    width:7px; height:7px;
+    background: var(--success);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+    flex-shrink:0;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow:0 0 0 0 rgba(95,190,138,0.6); }
+    50%      { box-shadow:0 0 0 5px rgba(95,190,138,0); }
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(55,85,52,0.1);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::after {
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0; height:1px;
+    background: linear-gradient(90deg, transparent, rgba(174,195,176,0.25), transparent);
+  }
+
+  /* ── ACTIVE PLAN CARD ── */
+  .plan-card {
+    background: linear-gradient(135deg, #d4e5ca 0%, #f7faf1 100%);
+  }
+  .plan-label { font-size:10px; font-weight:600; letter-spacing:1.2px; color:var(--mid); margin-bottom:4px; text-transform:uppercase; }
+  .plan-name { font-family:'Playfair Display',serif; font-size:30px; color:var(--lightest); margin-bottom:16px; }
+  .active-badge {
+    background: rgba(55,85,52,0.08);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size:10px; font-weight:700; letter-spacing:1px;
+    padding: 4px 12px; border-radius:20px;
+    text-transform:uppercase;
+  }
+  .plan-row { display:flex; justify-content:space-between; gap:16px; }
+  .plan-stat label { font-size:9px; letter-spacing:1px; color:var(--mid); text-transform:uppercase; margin-bottom:2px; display:block; }
+  .plan-stat .val { font-size:22px; font-weight:700; color:var(--lightest); }
+  .plan-stat .val span { font-size:12px; color:var(--light); }
+
+  /* ── TRUST SCORE ── */
+  .trust-ring {
+    position:relative;
+    width:110px; height:110px;
+    margin: 0 auto 12px;
+  }
+  .trust-ring svg { transform:rotate(-90deg); }
+  .trust-ring .num {
+    position:absolute; top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    font-size:26px; font-weight:700;
+    color:var(--lightest);
+    text-align:center; line-height:1;
+  }
+  .trust-ring .num small { display:block; font-size:11px; color:var(--mid); font-weight:400; }
+  .trust-label { text-align:center; font-size:11px; font-weight:600; letter-spacing:1px; color:var(--accent); text-transform:uppercase; }
+  .trust-sub   { text-align:center; font-size:11px; color:var(--mid); margin-top:2px; }
+
+  /* ── NEXT PAYOUT ── */
+  .payout-label { font-size:10px; letter-spacing:1.2px; color:var(--mid); text-transform:uppercase; margin-bottom:6px; }
+  .payout-amount { font-size:34px; font-weight:700; color:var(--lightest); margin-bottom:10px; }
+  .payout-date { display:flex; align-items:center; gap:8px; color:var(--light); font-size:12px; }
+  .payout-date svg { width:14px; height:14px; fill:var(--accent); }
+
+  /* ── COVERAGE GRID ── */
+  .coverage-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .cov-item {
+    background: var(--card);
+    border:1px solid rgba(55,85,52,0.1);
+    border-radius:var(--radius-sm);
+    padding:16px 12px;
+    text-align:center;
+  }
+  .cov-icon {
+    width:44px; height:44px;
+    border-radius:12px;
+    background: rgba(55,85,52,0.1);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 8px;
+  }
+  .cov-icon svg { width:22px; height:22px; fill:var(--accent); }
+  .cov-name { font-size:12px; font-weight:600; color:var(--lightest); }
+
+  /* ── CLAIMS LIST ── */
+  .section-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .section-title { font-size:16px; font-weight:700; }
+  .view-all { font-size:12px; font-weight:600; color:var(--accent); cursor:pointer; }
+
+  .claim-item {
+    display:flex; align-items:center; gap:12px;
+    background: var(--card);
+    border:1px solid rgba(55,85,52,0.1);
+    border-radius:var(--radius-sm);
+    padding:14px;
+    margin-bottom:8px;
+    transition: transform .2s, background .2s;
+    cursor:pointer;
+  }
+  .claim-item:hover { transform:translateX(4px); background:var(--card2); }
+  .claim-icon {
+    width:38px; height:38px; flex-shrink:0;
+    border-radius:10px;
+    background:rgba(95,190,138,0.15);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .claim-icon svg { width:18px; height:18px; fill:var(--success); }
+  .claim-info { flex:1; }
+  .claim-name  { font-size:13px; font-weight:600; color:var(--lightest); }
+  .claim-date  { font-size:11px; color:var(--mid); }
+  .claim-amount { font-size:15px; font-weight:700; color:var(--success); }
+
+  /* ── HEADROOM CARD ── */
+  .headroom-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+  .headroom-label { font-size:10px; letter-spacing:1.2px; color:var(--mid); text-transform:uppercase; margin-bottom:4px; }
+  .headroom-amount { font-size:30px; font-weight:700; color:var(--lightest); }
+  .headroom-amount span { font-size:13px; color:var(--mid); font-weight:400; margin-left:4px; }
+  .headroom-right { text-align:right; }
+  .headroom-right .rem-amt { font-size:20px; font-weight:700; color:var(--accent); }
+  .headroom-right .rem-lbl { font-size:10px; letter-spacing:1px; color:var(--mid); text-transform:uppercase; }
+  
+  .progress-bar {
+    height:8px; background:rgba(55,85,52,0.12);
+    border-radius:99px; margin-bottom:10px; overflow:hidden;
+  }
+  .progress-fill {
+    height:100%; border-radius:99px;
+    background: linear-gradient(90deg, var(--accent), var(--success));
+    transition: width 1s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 0 10px rgba(127,191,138,0.4);
+  }
+  .progress-meta { display:flex; justify-content:space-between; align-items:center; font-size:11px; }
+  .progress-used { color:var(--light); }
+  .safe-zone { display:flex; align-items:center; gap:5px; color:var(--success); font-size:11px; font-weight:600; letter-spacing:.5px; }
+  .safe-dot { width:7px; height:7px; border-radius:50%; background:var(--success); animation:pulse 2s infinite; }
+
+  /* ── PAYOUT LIST ── */
+  .payout-item {
+    display:flex; align-items:center; gap:12px;
+    background: var(--card);
+    border:1px solid rgba(55,85,52,0.1);
+    border-radius:var(--radius-sm);
+    padding:14px;
+    margin-bottom:8px;
+    cursor:pointer;
+    transition: transform .2s, background .2s;
+  }
+  .payout-item:hover { transform:translateX(4px); background:var(--card2); }
+  .payout-icon {
+    width:42px; height:42px; flex-shrink:0;
+    border-radius:12px;
+    background:rgba(55,85,52,0.1);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .payout-icon svg { width:20px; height:20px; }
+  .payout-info { flex:1; }
+  .payout-name { font-size:13px; font-weight:700; color:var(--lightest); letter-spacing:.3px; }
+  .payout-date2 { font-size:11px; color:var(--mid); margin-top:2px; }
+  .payout-right { text-align:right; }
+  .payout-amt  { font-size:15px; font-weight:700; color:var(--lightest); margin-bottom:4px; }
+  .success-badge {
+    background:rgba(95,190,138,0.15);
+    border:1px solid rgba(95,190,138,0.4);
+    color:var(--success);
+    font-size:9px; font-weight:700; letter-spacing:.8px;
+    padding:2px 8px; border-radius:20px;
+    text-transform:uppercase;
+  }
+
+  /* Stat tiles */
+  .stat-tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px; }
+  .stat-tile {
+    background:var(--card);
+    border:1px solid rgba(55,85,52,0.1);
+    border-radius:var(--radius-sm);
+    padding:16px;
+  }
+  .stat-tile .st-label { font-size:9px; letter-spacing:1.2px; color:var(--mid); text-transform:uppercase; margin-bottom:6px; }
+  .stat-tile .st-val   { font-size:22px; font-weight:700; color:var(--lightest); }
+  .stat-tile .st-sub   { font-size:11px; color:var(--accent); font-weight:600; margin-top:2px; }
+
+  /* ── PROFILE PAGE ── */
+  .profile-header { text-align:center; padding:10px 0 20px; }
+  .profile-avatar {
+    width:80px; height:80px; border-radius:50%;
+    background:var(--accent);
+    border:3px solid var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 12px;
+    position:relative;
+  }
+  .profile-avatar svg { width:44px; height:44px; fill:var(--bg); }
+  .verified-badge {
+    position:absolute; bottom:0; right:0;
+    width:22px; height:22px; border-radius:50%;
+    background:var(--success);
+    border:2px solid var(--bg);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .verified-badge svg { width:11px; height:11px; fill:white; }
+  .profile-name { font-size:24px; font-weight:700; color:var(--lightest); }
+  .profile-id   { font-size:13px; color:var(--mid); margin-top:3px; }
+
+  /* Big score ring */
+  .score-card {
+    background: linear-gradient(135deg, #d4e5ca, #f7faf1);
+    border-radius:var(--radius);
+    padding:24px 16px;
+    margin-bottom:14px;
+    text-align:center;
+  }
+  .big-ring { width:140px; height:140px; margin:0 auto 12px; position:relative; }
+  .big-ring svg { transform:rotate(-90deg); }
+  .big-ring .ring-num {
+    position:absolute; top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    font-size:32px; font-weight:700; color:var(--lightest);
+  }
+  .big-ring .ring-num small { display:block; font-size:12px; color:var(--mid); font-weight:400; }
+  .reliability-badge {
+    display:inline-block;
+    background:rgba(95,190,138,0.15);
+    border:1px solid rgba(95,190,138,0.4);
+    color:var(--success);
+    font-size:11px; font-weight:700; letter-spacing:1px;
+    padding:5px 14px; border-radius:20px;
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .score-desc { font-size:13px; color:var(--light); line-height:1.5; }
+
+  .info-tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  .info-tile {
+    background:var(--card);
+    border:1px solid rgba(55,85,52,0.1);
+    border-radius:var(--radius-sm);
+    padding:16px;
+  }
+  .info-tile svg { width:18px; height:18px; fill:var(--accent); margin-bottom:8px; }
+  .info-tile .it-label { font-size:9px; letter-spacing:1.2px; color:var(--mid); text-transform:uppercase; margin-bottom:4px; }
+  .info-tile .it-val   { font-size:13px; font-weight:600; color:var(--lightest); }
+
+  .verify-section-title { font-size:10px; letter-spacing:1.2px; color:var(--mid); text-transform:uppercase; margin-bottom:10px; }
+  .verify-item {
+    display:flex; align-items:center; gap:12px;
+    background:var(--card);
+    border:1px solid rgba(55,85,52,0.1);
+    border-radius:var(--radius-sm);
+    padding:14px;
+    margin-bottom:8px;
+  }
+  .verify-icon { width:40px; height:40px; border-radius:10px; background:rgba(55,85,52,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .verify-icon svg { width:20px; height:20px; fill:var(--accent); }
+  .verify-info { flex:1; }
+  .verify-name { font-size:14px; font-weight:600; color:var(--lightest); }
+  .verify-sub  { font-size:11px; color:var(--mid); }
+  .check-circle { width:26px; height:26px; border-radius:50%; background:rgba(95,190,138,0.15); border:1.5px solid var(--success); display:flex; align-items:center; justify-content:center; }
+  .check-circle svg { width:13px; height:13px; fill:var(--success); }
+
+  .support-btn {
+    display:flex; align-items:center; gap:12px;
+    background:rgba(55,85,52,0.08);
+    border:1px solid rgba(55,85,52,0.14);
+    border-radius:var(--radius-sm);
+    padding:16px;
+    cursor:pointer;
+    transition:background .2s;
+    margin-top:4px;
+  }
+  .support-btn:hover { background:rgba(55,85,52,0.14); }
+  .support-btn .sb-icon { width:36px; height:36px; border-radius:9px; background:rgba(55,85,52,0.12); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .support-btn .sb-icon svg { width:18px; height:18px; fill:var(--accent); }
+  .support-btn .sb-text { flex:1; font-size:13px; font-weight:700; letter-spacing:.5px; color:var(--lightest); text-transform:uppercase; }
+  .support-btn .sb-arrow svg { width:16px; height:16px; fill:var(--mid); }
+
+  /* ── NAV BAR ── */
+  .nav {
+    display:flex;
+    background: rgba(247,250,241,0.94);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(55,85,52,0.1);
+    padding: 10px 0 16px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+  .nav-item {
+    flex:1; display:flex; flex-direction:column; align-items:center;
+    gap:4px; cursor:pointer;
+    transition: color .25s;
+    color: var(--mid);
+    font-size:9px; font-weight:600; letter-spacing:.8px; text-transform:uppercase;
+  }
+  .nav-item svg { width:20px; height:20px; fill:currentColor; transition:fill .25s; }
+  .nav-item.active {
+    color: var(--bg);
+  }
+  .nav-pill {
+    position:absolute;
+    bottom:10px;
+    transition: left .3s cubic-bezier(.4,0,.2,1);
+    width:75px;
+    height:42px;
+    background: var(--accent);
+    border-radius:22px;
+    z-index:-1;
+  }
+
+  /* stagger children on page entry */
+  .page.active > * {
+    animation: staggerIn .4s cubic-bezier(.4,0,.2,1) both;
+  }
+  .page.active > *:nth-child(1) { animation-delay:.05s; }
+  .page.active > *:nth-child(2) { animation-delay:.10s; }
+  .page.active > *:nth-child(3) { animation-delay:.15s; }
+  .page.active > *:nth-child(4) { animation-delay:.20s; }
+  .page.active > *:nth-child(5) { animation-delay:.25s; }
+  .page.active > *:nth-child(6) { animation-delay:.30s; }
+  .page.active > *:nth-child(7) { animation-delay:.35s; }
+  @keyframes staggerIn {
+    from { opacity:0; transform:translateY(14px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* number counter */
+  .count-anim { transition: all .6s; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="avatar">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+      </div>
+      <span class="brand-name">RahatPay</span>
+    </div>
+    <div class="shield-btn">
+      <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+    </div>
+  </div>
+
+  <!-- SCROLL AREA -->
+  <div class="scroll-area" id="scrollArea">
+
+    <!-- ══ HOME PAGE ══ -->
+    <div class="page active" id="page-home">
+
+      <div class="alert-banner">
+        <div class="alert-dot"></div>
+        Moderate Rainfall (30% Payout Rate Active)
+      </div>
+
+      <!-- Active Plan -->
+      <div class="card plan-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+          <div>
+            <div class="plan-label">Active Plan</div>
+            <div class="plan-name">Suraksha</div>
+          </div>
+          <span class="active-badge">Active</span>
+        </div>
+        <div class="plan-row">
+          <div class="plan-stat">
+            <label>Weekly Earnings</label>
+            <div class="val">₹3,500</div>
+          </div>
+          <div class="plan-stat">
+            <label>Current Premium</label>
+            <div class="val">₹80<span>/wk</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust Score -->
+      <div class="card">
+        <div class="plan-label" style="margin-bottom:14px;">Trust Score</div>
+        <div class="trust-ring">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <circle cx="55" cy="55" r="46" fill="none" stroke="rgba(55,85,52,0.8)" stroke-width="10"/>
+            <circle cx="55" cy="55" r="46" fill="none" stroke="url(#scoreGrad)" stroke-width="10"
+              stroke-dasharray="289" stroke-dashoffset="52" stroke-linecap="round"
+              id="scoreCircle"/>
+            <defs>
+              <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#7FBF8A"/>
+                <stop offset="100%" style="stop-color:#5fbe8a"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="num">82<small>/100</small></div>
+        </div>
+        <div class="trust-label">Top 15% of Riders</div>
+        <div class="trust-sub">Reliability Level: Elite</div>
+      </div>
+
+      <!-- Next Payout -->
+      <div class="card">
+        <div class="payout-label">Next Payout</div>
+        <div class="payout-amount">₹1,240.00</div>
+        <div class="payout-date">
+          <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
+          <span><strong style="color:var(--lightest)">Scheduled Date</strong> &nbsp; Monday, 24 Oct</span>
+        </div>
+      </div>
+
+      <!-- Active Coverage -->
+      <div class="section-header">
+        <div class="section-title">Active Coverage</div>
+      </div>
+      <div class="coverage-grid" style="margin-bottom:14px;">
+        <div class="cov-item">
+          <div class="cov-icon">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+          </div>
+          <div class="cov-name">Accident Recovery</div>
+        </div>
+        <div class="cov-item">
+          <div class="cov-icon">
+            <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+          </div>
+          <div class="cov-name">Extreme Weather</div>
+        </div>
+      </div>
+
+      <!-- Recent Claims -->
+      <div class="section-header">
+        <div class="section-title">Recent Claims</div>
+        <div class="view-all">VIEW ALL</div>
+      </div>
+      <div class="claim-item">
+        <div class="claim-icon">
+          <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        </div>
+        <div class="claim-info">
+          <div class="claim-name">Rainfall Protection</div>
+          <div class="claim-date">18 Oct · Paid</div>
+        </div>
+        <div class="claim-amount">+ ₹420.00</div>
+      </div>
+    </div>
+
+    <!-- ══ EARNINGS PAGE ══ -->
+    <div class="page" id="page-earnings">
+
+      <!-- Weekly Headroom -->
+      <div class="card" style="margin-bottom:14px;">
+        <div class="headroom-label">Weekly Headroom</div>
+        <div class="headroom-top">
+          <div>
+            <div class="headroom-amount">₹1,925 <span>CAP LIMIT</span></div>
+          </div>
+          <div class="headroom-right">
+            <div class="rem-amt">₹674</div>
+            <div class="rem-lbl">Remaining</div>
+          </div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:65%"></div>
+        </div>
+        <div class="progress-meta">
+          <span class="progress-used">₹1,251 Used</span>
+          <span class="safe-zone"><span class="safe-dot"></span> Safe Zone</span>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-tiles">
+        <div class="stat-tile">
+          <div class="st-label">Total Payouts</div>
+          <div class="st-val">₹8,450</div>
+        </div>
+        <div class="stat-tile">
+          <div class="st-label">Active Tiers</div>
+          <div class="st-val" style="color:var(--gold);">
+            <span style="font-size:16px">★</span> Gold
+          </div>
+          <div class="st-sub">Gold Member</div>
+        </div>
+      </div>
+
+      <!-- Recent Payouts -->
+      <div class="section-header" style="margin-top:14px;">
+        <div class="section-title">Recent Payouts</div>
+        <div class="view-all">View All</div>
+      </div>
+
+      <div class="payout-item">
+        <div class="payout-icon">
+          <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:#7FBF8A"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+        </div>
+        <div class="payout-info">
+          <div class="payout-name">Severe Rainfall (L1)</div>
+          <div class="payout-date2">Aug 12</div>
+        </div>
+        <div class="payout-right">
+          <div class="payout-amt">₹472.50</div>
+          <span class="success-badge">Success</span>
+        </div>
+      </div>
+
+      <div class="payout-item">
+        <div class="payout-icon">
+          <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:#AEC3B0"><path d="M14.5 2.5c0 1.5-1.5 7-1.5 7h-2C10.5 9.5 9 4 9 2.5a2.5 2.5 0 0 1 5 0zM12 17c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6.94-6.27A9 9 0 0 0 5.06 10.73C4.16 12.28 4 14 4 15h16c0-1-.16-2.72-1.06-4.27z"/></svg>
+        </div>
+        <div class="payout-info">
+          <div class="payout-name">Moderate AQI Bonus</div>
+          <div class="payout-date2">Aug 09</div>
+        </div>
+        <div class="payout-right">
+          <div class="payout-amt">₹210.00</div>
+          <span class="success-badge">Success</span>
+        </div>
+      </div>
+
+      <div class="payout-item">
+        <div class="payout-icon">
+          <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:#e07070"><path d="M15 13V5c0-1.66-1.34-3-3-3S9 3.34 9 5v8c-1.21.91-2 2.37-2 4 0 2.76 2.24 5 5 5s5-2.24 5-5c0-1.63-.79-3.09-2-4zm-4-2V5c0-.55.45-1 1-1s1 .45 1 1v6h-2z"/></svg>
+        </div>
+        <div class="payout-info">
+          <div class="payout-name">Heatwave Protection</div>
+          <div class="payout-date2">Aug 05</div>
+        </div>
+        <div class="payout-right">
+          <div class="payout-amt">₹568.50</div>
+          <span class="success-badge">Success</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══ SAFETY PAGE ══ -->
+    <div class="page" id="page-safety">
+
+      <div class="card" style="text-align:center;padding:24px 16px;">
+        <div class="plan-label" style="margin-bottom:16px;">Safety Overview</div>
+        <div style="display:flex;justify-content:space-around;gap:10px;">
+          <div>
+            <div style="font-size:28px;font-weight:700;color:var(--success)">✓ 3</div>
+            <div style="font-size:10px;color:var(--mid);letter-spacing:.8px;text-transform:uppercase;margin-top:4px;">Active Shields</div>
+          </div>
+          <div style="width:1px;background:rgba(107,144,113,0.2)"></div>
+          <div>
+            <div style="font-size:28px;font-weight:700;color:var(--lightest)">0</div>
+            <div style="font-size:10px;color:var(--mid);letter-spacing:.8px;text-transform:uppercase;margin-top:4px;">Pending Claims</div>
+          </div>
+          <div style="width:1px;background:rgba(107,144,113,0.2)"></div>
+          <div>
+            <div style="font-size:28px;font-weight:700;color:var(--gold)">82</div>
+            <div style="font-size:10px;color:var(--mid);letter-spacing:.8px;text-transform:uppercase;margin-top:4px;">Trust Score</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-bottom:12px;">Safety Coverages</div>
+
+      <div class="verify-item">
+        <div class="verify-icon"><svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg></div>
+        <div class="verify-info">
+          <div class="verify-name">Extreme Weather</div>
+          <div class="verify-sub">Coverage active · L1–L3 events</div>
+        </div>
+        <div class="check-circle"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+      </div>
+
+      <div class="verify-item">
+        <div class="verify-icon"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg></div>
+        <div class="verify-info">
+          <div class="verify-name">Accident Recovery</div>
+          <div class="verify-sub">Coverage active · Up to ₹15,000</div>
+        </div>
+        <div class="check-circle"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+      </div>
+
+      <div class="verify-item">
+        <div class="verify-icon"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></div>
+        <div class="verify-info">
+          <div class="verify-name">AQI Bonus Shield</div>
+          <div class="verify-sub">Coverage active · Moderate–Hazardous</div>
+        </div>
+        <div class="check-circle"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+      </div>
+
+      <div class="section-header" style="margin-top:6px;">
+        <div class="section-title">Recent Activity</div>
+        <div class="view-all">VIEW ALL</div>
+      </div>
+
+      <div class="claim-item">
+        <div class="claim-icon"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+        <div class="claim-info">
+          <div class="claim-name">Rainfall Protection</div>
+          <div class="claim-date">18 Oct · Paid</div>
+        </div>
+        <div class="claim-amount">+ ₹420.00</div>
+      </div>
+      <div class="claim-item">
+        <div class="claim-icon"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+        <div class="claim-info">
+          <div class="claim-name">Heatwave Alert</div>
+          <div class="claim-date">05 Aug · Paid</div>
+        </div>
+        <div class="claim-amount">+ ₹568.50</div>
+      </div>
+    </div>
+
+    <!-- ══ PROFILE PAGE ══ -->
+    <div class="page" id="page-profile">
+
+      <div class="profile-header">
+        <div class="profile-avatar">
+          <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+          <div class="verified-badge"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+        </div>
+        <div class="profile-name">Ravi</div>
+        <div class="profile-id">Swiggy #49281</div>
+      </div>
+
+      <!-- Big Score -->
+      <div class="score-card">
+        <div class="big-ring">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(55,85,52,0.8)" stroke-width="12"/>
+            <circle cx="70" cy="70" r="58" fill="none" stroke="url(#bigGrad)" stroke-width="12"
+              stroke-dasharray="364" stroke-dashoffset="66" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="bigGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#7FBF8A"/>
+                <stop offset="100%" style="stop-color:#E3EED4"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="ring-num">82<small>/100</small></div>
+        </div>
+        <div class="reliability-badge">High Reliability</div>
+        <div class="score-desc">Your score is in the top 5% of gig workers in your region.</div>
+      </div>
+
+      <!-- Info Tiles -->
+      <div class="info-tiles">
+        <div class="info-tile">
+          <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2L3 19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
+          <div class="it-label">Account Age</div>
+          <div class="it-val">High (+12 pts)</div>
+        </div>
+        <div class="info-tile">
+          <svg viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+          <div class="it-label">Claim History</div>
+          <div class="it-val">Consistent (Low Risk)</div>
+        </div>
+      </div>
+
+      <!-- Verification -->
+      <div class="verify-section-title">Verification Status</div>
+
+      <div class="verify-item">
+        <div class="verify-icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg></div>
+        <div class="verify-info">
+          <div class="verify-name">Aadhaar Verified</div>
+          <div class="verify-sub">Linked via DigiLocker</div>
+        </div>
+        <div class="check-circle"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+      </div>
+
+      <div class="verify-item">
+        <div class="verify-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg></div>
+        <div class="verify-info">
+          <div class="verify-name">Facial Biometric</div>
+          <div class="verify-sub">Verification complete</div>
+        </div>
+        <div class="check-circle"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+      </div>
+
+      <div class="support-btn">
+        <div class="sb-icon"><svg viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg></div>
+        <div class="sb-text">Support &amp; Appeals</div>
+        <div class="sb-arrow"><svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg></div>
+      </div>
+
+    </div>
+
+  </div><!-- /scroll-area -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="nav" id="nav">
+    <div class="nav-pill" id="navPill"></div>
+
+    <div class="nav-item active" data-page="home" onclick="switchPage('home',this)">
+      <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      HOME
+    </div>
+    <div class="nav-item" data-page="earnings" onclick="switchPage('earnings',this)">
+      <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+      EARNINGS
+    </div>
+    <div class="nav-item" data-page="safety" onclick="switchPage('safety',this)">
+      <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+      SAFETY
+    </div>
+    <div class="nav-item" data-page="profile" onclick="switchPage('profile',this)">
+      <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+      PROFILE
+    </div>
+  </nav>
+
+</div><!-- /phone -->
+
+<script>
+  const pages = { home:'page-home', earnings:'page-earnings', safety:'page-safety', profile:'page-profile' };
+
+  function switchPage(name, el) {
+    // deactivate all
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+    // activate target
+    document.getElementById(pages[name]).classList.add('active');
+    el.classList.add('active');
+
+    // scroll to top
+    document.getElementById('scrollArea').scrollTo({ top:0, behavior:'smooth' });
+
+    // move pill
+    movePill(el);
+  }
+
+  function movePill(el) {
+    const nav   = document.getElementById('nav');
+    const pill  = document.getElementById('navPill');
+    const rect  = el.getBoundingClientRect();
+    const nRect = nav.getBoundingClientRect();
+    const cx    = rect.left + rect.width/2 - nRect.left;
+    pill.style.left = (cx - 37.5) + 'px';
+  }
+
+  // init pill on home
+  window.addEventListener('load', () => {
+    const homeItem = document.querySelector('.nav-item[data-page="home"]');
+    movePill(homeItem);
+  });
+
+  // Animate score ring on page load
+  setTimeout(() => {
+    const c = document.getElementById('scoreCircle');
+    if (c) {
+      c.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)';
+    }
+  }, 300);
+</script>
+</body>
+</html>
